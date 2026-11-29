@@ -244,6 +244,7 @@ fn damaged_packets_never_panic() {
         "sll2.pcap",
         "null.pcap",
         "raw.pcap",
+        "snap.pcap",
         "cut.pcap",
     ] {
         let file = fixture(name);
