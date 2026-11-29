@@ -30,5 +30,6 @@ bench: build
 	hyperfine -N --warmup 1 --export-markdown target/bench.md \
 		"$(BIN) -q --key target/bench.key target/bench.pcap target/bench-anon.pcap" \
 		"tcprewrite --seed=7 --fixcsum -i target/bench.pcap -o target/bench-tcprewrite.pcap"
+	ls -l target/bench.pcap target/bench-anon.pcap target/bench-tcprewrite.pcap
 
 .PHONY: build check lint fixtures tshark bench
