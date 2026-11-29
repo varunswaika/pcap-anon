@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- The output is flushed to disk before it is renamed into place, so it survives a power cut.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -15,4 +21,5 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `--key`, `--new-key` (saved with mode 600), `--headers-only` and `--keep-macs`. Reads and writes standard input and output.
 - Release binaries for Linux, macOS and Windows, installable with `cargo binstall`.
 
+[0.1.1]: https://github.com/varunswaika/pcap-anon/releases/tag/v0.1.1
 [0.1.0]: https://github.com/varunswaika/pcap-anon/releases/tag/v0.1.0

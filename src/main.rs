@@ -146,9 +146,9 @@ fn run(args: &Args) -> Result<(), Error> {
     Ok(())
 }
 
-/// Writes to a temporary file beside `path` and renames it into place, so a
-/// failed run leaves no half-written capture. Like cp, it does not wait for
-/// the disk: after a power cut, run it again.
+/// Writes to a temporary file beside `path`, flushes it to disk and renames it
+/// into place, so neither a failed run nor a power cut leaves a half-written
+/// capture.
 fn write_file(
     path: &Path,
     f: impl FnOnce(&mut BufWriter<File>) -> Result<Stats, Error>,
@@ -167,8 +167,11 @@ fn write_file(
         .map_err(|e| io_err("can't create", &tmp, e))?;
     let mut w = BufWriter::with_capacity(1 << 18, file);
     let result = f(&mut w).and_then(|stats| {
-        w.into_inner().map_err(|e| Error::Io(e.into_error()))?;
+        let file = w.into_inner().map_err(|e| Error::Io(e.into_error()))?;
+        file.sync_all()
+            .map_err(|e| io_err("can't flush", &tmp, e))?;
         fs::rename(&tmp, path).map_err(|e| io_err("can't write", path, e))?;
+        sync_dir(path);
         Ok(stats)
     });
     if result.is_err() {
@@ -176,6 +179,22 @@ fn write_file(
     }
     result
 }
+
+/// Flushes the folder holding `path`, so the rename itself survives a power
+/// cut. Best effort: the output is already in place.
+#[cfg(unix)]
+fn sync_dir(path: &Path) {
+    let dir = match path.parent() {
+        Some(d) if !d.as_os_str().is_empty() => d,
+        _ => Path::new("."),
+    };
+    if let Ok(d) = File::open(dir) {
+        let _ = d.sync_all();
+    }
+}
+
+#[cfg(not(unix))]
+fn sync_dir(_: &Path) {}
 
 fn plural(n: u64, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
