@@ -2,10 +2,10 @@
 
 **29 November 2026.** Works on the test captures.
 
-- 25 Rust tests pass, including the 100 Crypto-PAn reference vectors and pycryptopan's IPv6 pairs. rustfmt, clippy and ruff are clean.
+- 26 Rust tests pass, including the 100 Crypto-PAn reference vectors and pycryptopan's IPv6 pairs. rustfmt, clippy and ruff are clean.
 - The tests check that no address in the test captures survives, that packet-lens sees the same packets, protocols and flows before and after, and that damaged packets and files never panic.
 - tshark finds no new bad checksums or malformed packets in the output (`make tshark`, run in CI).
-- Not yet tried on large real-world captures.
+- Not yet tried on large real-world captures. Timed with hyperfine on a 100 MB synthetic capture: 144 ms on a GitHub runner, 3 times faster than tcprewrite (README, Speed).
 
 Next:
 

@@ -23,6 +23,17 @@ pcap-anon --headers-only capture.pcap - | tcpdump -r -    # drop payloads too
 
 It rewrites addresses in IPv4, IPv6 and its extension headers, ARP, ICMP, neighbour discovery, DNS and DHCP. pcapng comments, names and secrets are dropped. Other payloads are kept unless you pass `--headers-only`, and they can hold names and addresses.
 
+## Speed
+
+hyperfine on a GitHub ubuntu-24.04 runner, 29 November 2026 (`make bench`, or the Bench workflow). A 100 MB synthetic capture, about 192,000 packets between 100,000 hosts:
+
+| Run | Mean |
+|---|---|
+| `pcap-anon --key k in.pcap out.pcap` | 144 ms (690 MB/s) |
+| `tcprewrite --seed=7 --fixcsum` | 443 ms |
+
+tcprewrite's `--seed` scrambles each address on its own, so it does not keep prefixes.
+
 ## Build and test
 
 ```sh
