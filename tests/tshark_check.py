@@ -16,6 +16,9 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROTOCOLS = ("ip", "tcp", "udp", "icmp", "icmpv6", "igmp")
 BAD = " or ".join(f"{p}.checksum.status == 0" for p in PROTOCOLS)
+# tshark shows a pcapng custom block as a frame of bare data. pcap-anon drops
+# those blocks, so they are left out of the packet count.
+PACKETS = 'frame.protocols != "data"'
 
 
 def tshark(capture, display_filter=None, fields=("frame.number",)):
@@ -56,7 +59,7 @@ def main():
         for capture in captures:
             out = pathlib.Path(tmp) / capture.name
             subprocess.run([binary, "-q", str(capture), str(out)], check=True)
-            row = [count(capture), count(out)]
+            row = [count(capture, PACKETS), count(out, PACKETS)]
             row += [
                 count(capture, BAD),
                 count(out, BAD),
@@ -71,7 +74,7 @@ def main():
             show(capture, f"{BAD} or _ws.malformed")
             print("After:")
             show(out, f"{BAD} or _ws.malformed")
-            if count(capture) != count(out):
+            if row[0] != row[1]:
                 print("All frames before:")
                 show(capture, None)
                 print("All frames after:")
