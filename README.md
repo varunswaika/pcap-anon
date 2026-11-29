@@ -29,10 +29,11 @@ hyperfine on a GitHub ubuntu-24.04 runner, 29 November 2026 (`make bench`, or th
 
 | Run | Mean |
 |---|---|
-| `pcap-anon --key k in.pcap out.pcap` | 144 ms (690 MB/s) |
-| `tcprewrite --seed=7 --fixcsum` | 443 ms |
+| `pcap-anon --key k in.pcap out.pcap` | 428 ms (104 to 727 ms) |
+| `pcap-anon --key k in.pcap -` (standard output) | 55 ms (1.8 GB/s) |
+| `tcprewrite --seed=7 --fixcsum` | 321 ms |
 
-tcprewrite's `--seed` scrambles each address on its own, so it does not keep prefixes.
+Writing a file, pcap-anon waits for the disk before it renames the output into place, so the file survives a power cut; on the runner's disk that wait is most of the time. tcprewrite does not wait. The rewrite itself, to standard output, is 6 times faster than tcprewrite. tcprewrite's `--seed` scrambles each address on its own, so it does not keep prefixes.
 
 ## Build and test
 
