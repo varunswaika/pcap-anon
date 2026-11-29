@@ -27,6 +27,7 @@ with open(out, "wb") as f:
         six = rng.random() < 0.1
         tcp = rng.random() < 0.8
         proto = 6 if tcp else 17
+        size = max(size, 14 + (40 if six else 20) + (20 if tcp else 8))
         eth = (
             rng.choice(macs) + rng.choice(macs) + (b"\x86\xdd" if six else b"\x08\x00")
         )

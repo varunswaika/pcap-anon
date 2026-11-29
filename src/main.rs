@@ -147,7 +147,8 @@ fn run(args: &Args) -> Result<(), Error> {
 }
 
 /// Writes to a temporary file beside `path` and renames it into place, so a
-/// failed run leaves no half-written capture.
+/// failed run leaves no half-written capture. Like cp, it does not wait for
+/// the disk: after a power cut, run it again.
 fn write_file(
     path: &Path,
     f: impl FnOnce(&mut BufWriter<File>) -> Result<Stats, Error>,
@@ -166,8 +167,7 @@ fn write_file(
         .map_err(|e| io_err("can't create", &tmp, e))?;
     let mut w = BufWriter::with_capacity(1 << 18, file);
     let result = f(&mut w).and_then(|stats| {
-        let file = w.into_inner().map_err(|e| Error::Io(e.into_error()))?;
-        file.sync_all()?;
+        w.into_inner().map_err(|e| Error::Io(e.into_error()))?;
         fs::rename(&tmp, path).map_err(|e| io_err("can't write", path, e))?;
         Ok(stats)
     });
