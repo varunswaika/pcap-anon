@@ -40,4 +40,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark
       - run: tshark --version | head -1
-      - run: make tshark CARGO_FLAGS= | tee -a "$GITHUB_STEP_SUMMARY"
+      # bash here, not the default shell, so a failed check is not hidden by tee.
+      - shell: bash
+        run: make tshark CARGO_FLAGS= | tee -a "$GITHUB_STEP_SUMMARY"

@@ -18,14 +18,26 @@ PROTOCOLS = ("ip", "tcp", "udp", "icmp", "icmpv6", "igmp")
 BAD = " or ".join(f"{p}.checksum.status == 0" for p in PROTOCOLS)
 
 
-def count(capture, display_filter=None):
-    command = ["tshark", "-n", "-r", str(capture), "-T", "fields", "-e", "frame.number"]
+def tshark(capture, display_filter=None, fields=("frame.number",)):
+    command = ["tshark", "-n", "-r", str(capture), "-T", "fields"]
+    for f in fields:
+        command += ["-e", f]
     for p in ("ip", "tcp", "udp"):
         command += ["-o", f"{p}.check_checksum:TRUE"]
     if display_filter:
         command += ["-Y", display_filter]
-    out = subprocess.run(command, check=True, capture_output=True, text=True).stdout
-    return len(out.split())
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
+
+
+def count(capture, display_filter=None):
+    return len(tshark(capture, display_filter).split())
+
+
+def show(capture, display_filter):
+    """Prints the frames that match, with what tshark says is wrong."""
+    fields = ("frame.number", "frame.protocols", "_ws.expert.message")
+    for line in tshark(capture, display_filter, fields).splitlines():
+        print(f"    {capture.name}: {line}")
 
 
 def main():
@@ -36,9 +48,10 @@ def main():
     )
     worse = []
     print(
-        "| Capture | Packets | Bad checksums before | after | Malformed before | after |"
+        "| Capture | Packets before | after | Bad checksums before | after"
+        " | Malformed before | after |"
     )
-    print("|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|")
     with tempfile.TemporaryDirectory() as tmp:
         for capture in captures:
             out = pathlib.Path(tmp) / capture.name
@@ -50,13 +63,17 @@ def main():
                 count(capture, "_ws.malformed"),
                 count(out, "_ws.malformed"),
             ]
-            print(
-                f"| {capture.name} | {row[0]} | {row[2]} | {row[3]} | {row[4]} | {row[5]} |"
-            )
+            print(f"| {capture.name} | " + " | ".join(map(str, row)) + " |")
             if row[1] != row[0] or row[3] > row[2] or row[5] > row[4]:
-                worse.append(capture.name)
-    for name in worse:
-        print(f"{name}: worse after pcap-anon")
+                worse.append((capture, out))
+        for capture, out in worse:
+            print(f"\n{capture.name}: worse after pcap-anon. Before:")
+            show(capture, f"{BAD} or _ws.malformed")
+            print("After:")
+            show(out, f"{BAD} or _ws.malformed")
+            if count(capture) != count(out):
+                print("Packets after:")
+                show(out, None)
     return 1 if worse else 0
 
 
