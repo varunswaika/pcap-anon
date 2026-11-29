@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="t d">
+  <title id="t">pcap-anon rewrites the addresses in a capture</title>
+  <desc id="d">Four addresses before and after pcap-anon with one key. 10.1.2.3 and 10.1.2.77 share a /24 and become 119.129.193.244 and 119.129.193.143, which still share one. 93.184.216.34 becomes 37.184.167.58, and the MAC 00:16:3e:11:22:33 becomes e2:d0:f7:9b:49:1b.</desc>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; fill: #e2e8f0; }
+    .head { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 16px; fill: #94a3b8; letter-spacing: 0.04em; }
+    .note { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 15px; fill: #94a3b8; }
+    .p { fill: #fbbf24; }
+    .arrow { stroke: #475569; stroke-width: 2; fill: none; }
+  </style>
+  <rect width="800" height="300" rx="16" fill="#0f172a"/>
+  <text class="head" x="48" y="52">CAPTURE.PCAP</text>
+  <text class="head" x="452" y="52">SHARED.PCAP</text>
+  <g>
+    <text x="48" y="100"><tspan class="p">10.1.2.</tspan>3</text>
+    <text x="48" y="140"><tspan class="p">10.1.2.</tspan>77</text>
+    <text x="48" y="180">93.184.216.34</text>
+    <text x="48" y="220">00:16:3e:11:22:33</text>
+  </g>
+  <g>
+    <path class="arrow" d="M300 94 H420 m-8 -6 l8 6 l-8 6"/>
+    <path class="arrow" d="M300 134 H420 m-8 -6 l8 6 l-8 6"/>
+    <path class="arrow" d="M300 174 H420 m-8 -6 l8 6 l-8 6"/>
+    <path class="arrow" d="M300 214 H420 m-8 -6 l8 6 l-8 6"/>
+  </g>
+  <g>
+    <text x="452" y="100"><tspan class="p">119.129.193.</tspan>244</text>
+    <text x="452" y="140"><tspan class="p">119.129.193.</tspan>143</text>
+    <text x="452" y="180">37.184.167.58</text>
+    <text x="452" y="220">e2:d0:f7:9b:49:1b</text>
+  </g>
+  <text class="note" x="48" y="268">Same /24 in, same /24 out. One key gives the same mapping in every file.</text>
+</svg>

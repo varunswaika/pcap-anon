@@ -1,0 +1,37 @@
+[package]
+name = "pcap-anon"
+description = "Rewrites the IP and MAC addresses in a pcap or pcapng capture, prefix-preserving, so it can be shared"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/varunswaika/pcap-anon"
+readme = "README.md"
+keywords = ["pcap", "anonymization", "crypto-pan", "privacy", "network"]
+categories = ["command-line-utilities", "network-programming"]
+exclude = ["/.github", "/bench", "/docs", "/tests/fixtures/make.py"]
+
+[dependencies]
+aes = "0.9.4"
+clap = { version = "4.6.10", features = ["derive"] }
+getrandom = "0.4.3"
+
+[dev-dependencies]
+packet-lens = "0.1.0"
+
+# The tests run thousands of damaged packets; AES is slow unoptimised.
+[profile.dev.package.aes]
+opt-level = 3
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/pcap-anon-{ target }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"

@@ -1,0 +1,35 @@
+<p align="center"><img src="docs/diagram.svg" alt="Four addresses before and after pcap-anon: two in one /24 stay in one /24, and a MAC is replaced" width="100%"></p>
+
+# pcap-anon
+
+Rewrites the IP and MAC addresses in a pcap or pcapng capture so you can share it. IP addresses keep their prefixes ([Crypto-PAn](https://en.wikipedia.org/wiki/Crypto-PAn)): two hosts in one subnet stay in one subnet. One key gives the same mapping in every file. Checksums are fixed, and anything pcap-anon cannot read is cut from the packet, not copied.
+
+## Install
+
+```sh
+cargo binstall pcap-anon   # a release binary for Linux, macOS or Windows
+cargo install pcap-anon    # or build it
+```
+
+Binaries are also on the [releases page](https://github.com/varunswaika/pcap-anon/releases).
+
+## Use
+
+```sh
+pcap-anon --new-key my.key capture.pcapng shared.pcapng   # make a key and keep it secret
+pcap-anon --key my.key next.pcap shared2.pcap             # same mapping as before
+pcap-anon --headers-only capture.pcap - | tcpdump -r -    # drop payloads too
+```
+
+It rewrites addresses in IPv4, IPv6 and its extension headers, ARP, ICMP, neighbour discovery, DNS and DHCP. pcapng comments, names and secrets are dropped. Other payloads are kept unless you pass `--headers-only`, and they can hold names and addresses.
+
+## Build and test
+
+```sh
+make build    # target/release/pcap-anon
+make check    # Rust tests
+make lint     # rustfmt, clippy and ruff
+make tshark   # tshark finds no new bad checksums or malformed packets
+```
+
+The tests check the Crypto-PAn reference vectors from [yacryptopan](https://github.com/keiichishima/yacryptopan), that no test address survives, and that [packet-lens](https://github.com/varunswaika/packet-lens) sees the same traffic before and after. Releases: [CHANGELOG.md](CHANGELOG.md). Status: [STATUS.md](STATUS.md). MIT licence.
