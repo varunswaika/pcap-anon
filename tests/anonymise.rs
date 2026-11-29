@@ -145,6 +145,23 @@ fn keep_macs_keeps_macs() {
     assert!(contains(&out, &[0x00, 0x16, 0x3e, 0x11, 0x22, 0x33]));
 }
 
+/// A DHCP classless static route, 10.1.2.0/24 via 10.1.2.1, keeps its shape,
+/// and its new prefix is the start of its new router's address.
+#[test]
+fn dhcp_routes_keep_their_subnet() {
+    let route = [0x79, 0x08, 24];
+    let input = fixture("ipv4.pcap");
+    assert!(contains(&input, &[0x79, 0x08, 24, 10, 1, 2, 10, 1, 2, 1]));
+    let out = run(&input, Options::default());
+    let at = out
+        .windows(3)
+        .position(|w| w == route)
+        .expect("the route option is still there");
+    let (prefix, router) = (&out[at + 3..at + 6], &out[at + 6..at + 10]);
+    assert_ne!(prefix, [10, 1, 2]);
+    assert_eq!(prefix, &router[..3]);
+}
+
 /// What packet-lens sees, with the addresses left out: packets, bytes, flows,
 /// talkers, packets per protocol, and packets per flow by protocol and ports.
 type Shape = (

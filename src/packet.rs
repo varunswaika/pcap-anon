@@ -1081,8 +1081,34 @@ impl Anonymiser {
                     }
                 }
                 61 if l == 7 && b[v] == 1 => self.swap_mac(b, v + 1),
-                // Client identifier, relay agent information and static routes.
-                61 | 82 | 121 | 249 => b[v..v + l].fill(0),
+                // Any other client identifier.
+                61 => b[v..v + l].fill(0),
+                // Relay agent information: sub-options, each blanked.
+                82 => {
+                    let mut s = v;
+                    while s < v + l {
+                        if s + 2 > v + l || s + 2 + usize::from(b[s + 1]) > v + l {
+                            return cut(s);
+                        }
+                        let n = usize::from(b[s + 1]);
+                        b[s + 2..s + 2 + n].fill(0);
+                        s += 2 + n;
+                    }
+                }
+                // Classless static routes: a width, the prefix's bytes, a router.
+                121 | 249 => {
+                    let mut s = v;
+                    while s < v + l {
+                        let bits = b[s];
+                        let n = usize::from(bits).div_ceil(8);
+                        if bits > 32 || s + 1 + n + 4 > v + l {
+                            return cut(s);
+                        }
+                        self.swap_prefix(b, s + 1, n, bits, false);
+                        self.swap4(b, s + 1 + n);
+                        s += 1 + n + 4;
+                    }
+                }
                 _ => {}
             }
             o = v + l;

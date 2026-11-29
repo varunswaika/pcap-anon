@@ -72,7 +72,9 @@ def main():
             print("After:")
             show(out, f"{BAD} or _ws.malformed")
             if count(capture) != count(out):
-                print("Packets after:")
+                print("All frames before:")
+                show(capture, None)
+                print("All frames after:")
                 show(out, None)
     return 1 if worse else 0
 
