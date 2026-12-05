@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/diagram.svg" alt="Four addresses before and after pcap-anon: two in one /24 stay in one /24, and a MAC is replaced" width="100%"></p>
-
 # pcap-anon
 
 Rewrites the IP and MAC addresses in a pcap or pcapng capture so you can share it. IP addresses keep their prefixes ([Crypto-PAn](https://en.wikipedia.org/wiki/Crypto-PAn)): two hosts in one subnet stay in one subnet. One key gives the same mapping in every file. Checksums are fixed, and anything pcap-anon cannot read is cut from the packet, not copied.
+
+![Four addresses before and after pcap-anon: two in one /24 stay in one /24, and a MAC is replaced](https://raw.githubusercontent.com/varunswaika/pcap-anon/main/docs/diagram.svg)
 
 ## Install
 
@@ -44,4 +44,6 @@ make lint     # rustfmt, clippy and ruff
 make tshark   # tshark finds no new bad checksums or malformed packets
 ```
 
-The tests check the Crypto-PAn reference vectors from [yacryptopan](https://github.com/keiichishima/yacryptopan), that no test address survives, and that [packet-lens](https://github.com/varunswaika/packet-lens) sees the same traffic before and after. Releases: [CHANGELOG.md](CHANGELOG.md). Status: [STATUS.md](STATUS.md). MIT licence.
+The tests check the Crypto-PAn reference vectors from [yacryptopan](https://github.com/keiichishima/yacryptopan), that no test address survives, and that [packet-lens](https://github.com/varunswaika/packet-lens) sees the same traffic before and after.
+
+Status: [STATUS.md](https://github.com/varunswaika/pcap-anon/blob/main/STATUS.md). Releases: [CHANGELOG.md](https://github.com/varunswaika/pcap-anon/blob/main/CHANGELOG.md). MIT licence.
